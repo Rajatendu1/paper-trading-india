@@ -66,3 +66,84 @@ def generate_signals(bars: list[Bar], fast: int = 20, slow: int = 60
             continue
         out.append((d, side))
     return out
+
+
+RULE_NAME_RSI = "rsi-14-30-55"
+RULE_NAME_DONCHIAN = "donchian-20-10"
+
+
+def rsi(closes: list[float], n: int = 14) -> list[float | None]:
+    """RSI with Wilder's smoothing; None until n price changes exist."""
+    out: list[float | None] = [None] * len(closes)
+    if len(closes) <= n:
+        return out
+    gains, losses = 0.0, 0.0
+    for i in range(1, n + 1):
+        ch = closes[i] - closes[i - 1]
+        if ch > 0:
+            gains += ch
+        else:
+            losses -= ch
+    avg_gain, avg_loss = gains / n, losses / n
+
+    def value(ag: float, al: float) -> float:
+        if al == 0:
+            return 100.0
+        return 100.0 - 100.0 / (1.0 + ag / al)
+
+    out[n] = value(avg_gain, avg_loss)
+    for i in range(n + 1, len(closes)):
+        ch = closes[i] - closes[i - 1]
+        g, l = (ch, 0.0) if ch > 0 else (0.0, -ch)
+        avg_gain = (avg_gain * (n - 1) + g) / n
+        avg_loss = (avg_loss * (n - 1) + l) / n
+        out[i] = value(avg_gain, avg_loss)
+    return out
+
+
+def _flatten(signals: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    for d, side in signals:
+        if out and out[-1][1] == side:
+            continue
+        out.append((d, side))
+    return out
+
+
+def generate_signals_rsi(bars: list[Bar], period: int = 14,
+                         oversold: float = 30.0, exit_level: float = 55.0
+                         ) -> list[tuple[str, str]]:
+    """Mean-reversion signals: buy on RSI cross below `oversold`, sell on
+    cross above `exit_level`. Decision recorded on the signal date."""
+    if oversold >= exit_level:
+        raise ValueError("oversold must be below exit level")
+    bars = sorted(bars, key=lambda b: b.date)
+    vals = rsi([b.close for b in bars], period)
+    signals: list[tuple[str, str]] = []
+    for i in range(1, len(bars)):
+        cur, prev = vals[i], vals[i - 1]
+        if cur is None or prev is None:
+            continue
+        if prev >= oversold > cur:
+            signals.append((bars[i].date, "buy"))
+        elif prev <= exit_level < cur:
+            signals.append((bars[i].date, "sell"))
+    return _flatten(signals)
+
+
+def generate_signals_donchian(bars: list[Bar], entry: int = 20,
+                              exit_: int = 10) -> list[tuple[str, str]]:
+    """Breakout signals: buy on close above the prior `entry`-session high,
+    sell on close below the prior `exit_`-session low (both excluding the
+    signal day)."""
+    if exit_ >= entry:
+        raise ValueError("exit window must be shorter than entry window")
+    bars = sorted(bars, key=lambda b: b.date)
+    closes = [b.close for b in bars]
+    signals: list[tuple[str, str]] = []
+    for i in range(entry, len(bars)):
+        if closes[i] > max(closes[i - entry:i]):
+            signals.append((bars[i].date, "buy"))
+        elif i >= exit_ and closes[i] < min(closes[i - exit_:i]):
+            signals.append((bars[i].date, "sell"))
+    return _flatten(signals)

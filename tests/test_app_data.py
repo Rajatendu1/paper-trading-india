@@ -75,5 +75,34 @@ class AppDataTests(unittest.TestCase):
         self.assertIn("data/exp001.json", js)
 
 
+
+class AppData2Tests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        subprocess.run(["python3", "scripts/build_app_data2.py"], cwd=ROOT, check=True)
+        cls.data = json.loads((ROOT / "app" / "data" / "exp002.json").read_text())
+
+    def test_three_arms_match_register(self):
+        arms = {a["id"]: a for a in self.data["arms"]}
+        self.assertEqual(set(arms), {"sma-cross-20-60-v2", "rsi-14-30-55", "donchian-20-10"})
+        self.assertEqual(arms["sma-cross-20-60-v2"]["total_return_pct"], 68.74)
+        self.assertEqual(arms["sma-cross-20-60-v2"]["trades_executed"], 88)
+        self.assertEqual(arms["sma-cross-20-60-v2"]["skipped_decisions"], 45)
+        self.assertEqual(arms["rsi-14-30-55"]["total_return_pct"], 17.57)
+        self.assertEqual(arms["donchian-20-10"]["total_return_pct"], -31.12)
+        self.assertEqual(self.data["benchmark_nifty50_return_pct"], 27.8)
+
+    def test_fragility_finding_and_caveats_present(self):
+        self.assertIn("Fragility, not alpha", self.data["finding"]["headline"])
+        joined = " ".join(self.data["caveats"])
+        self.assertIn("Historical simulation only", joined)
+        self.assertIn("do not match", joined)
+        self.assertIn("No real-money trading", joined)
+
+    def test_every_arm_has_period_and_loss_limit_status(self):
+        for arm in self.data["arms"]:
+            self.assertEqual(arm["period"], "2023-11-15 -> 2026-11-13")
+            self.assertEqual(arm["loss_limit_hit"], "None")
+
 if __name__ == "__main__":
     unittest.main()

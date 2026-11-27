@@ -39,9 +39,15 @@ def money(text: str, label: str) -> float:
 
 def main() -> None:
     with DECISIONS.open(newline="") as f:
-        decisions = list(csv.DictReader(f))
+        all_decisions = list(csv.DictReader(f))
+    # This file is the EXP-001 dashboard view: only EXP-001 decisions.
+    # Later experiments (decision_id prefix exp002-...) have their own
+    # register entries in experiments/log.md and must not be folded into
+    # EXP-001 aggregates.
+    decisions = [r for r in all_decisions
+                 if r["decision_id"].startswith("exp001-")]
     if not decisions:
-        raise ValueError("decision log is empty")
+        raise ValueError("no EXP-001 decisions in decision log")
     for row in decisions:
         row["qty"] = int(row["qty"])
 

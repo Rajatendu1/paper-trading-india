@@ -432,3 +432,7 @@ footer { padding: 28px 0 44px; color: var(--muted-2); text-align: center; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.warning-text { color: #f3b85d; font-weight: 600; margin: 18px 0 6px; }
+#exp2-table tbody tr { cursor: default; }
+#exp2-table tbody tr:hover { background: none; }

@@ -1,5 +1,6 @@
 (() => {
   const DATA_URL = 'data/exp001.json';
+  const DATA2_URL = 'data/exp002.json';
   const colors = {
     teal: '#45dfc4',
     red: '#f27f7f',
@@ -320,6 +321,29 @@
     renderProvenance(data);
   }
 
+  function renderExp002(data) {
+    const armIds = { 'sma-cross-20-60-v2': 'v2', 'rsi-14-30-55': 'rsi', 'donchian-20-10': 'don' };
+    data.arms.forEach((arm) => {
+      const p = armIds[arm.id];
+      if (!p) return;
+      setText(`exp2-${p}-return`, pct(arm.total_return_pct));
+      setText(`exp2-${p}-fills`, int.format(arm.trades_executed));
+      setText(`exp2-${p}-skips`, int.format(arm.skipped_decisions));
+      setText(`exp2-${p}-dd`, inr.format(arm.max_drawdown_inr));
+    });
+    setText('exp2-conventions', `${data.experiment.id} run ${data.experiment.run_on} · ${data.experiment.conventions} Window ${data.experiment.window.replace('->', '→')}.`);
+    const rows = data.arms.map((arm) => (
+      `<tr><td>${esc(arm.name)}</td><td>${pct(arm.total_return_pct)}</td>` +
+      `<td>${int.format(arm.trades_executed)}</td><td>${int.format(arm.skipped_decisions)}</td>` +
+      `<td>${inr.format(arm.max_drawdown_inr)}</td></tr>`));
+    rows.push(`<tr><td>NIFTY 50 buy-and-hold (price return, no costs)</td>` +
+      `<td>${pct(data.benchmark_nifty50_return_pct)}</td><td>-</td><td>-</td><td>-</td></tr>`);
+    const tbody = $('#exp2-rows');
+    if (tbody) tbody.innerHTML = rows.join('');
+    setText('exp2-finding', data.finding.headline);
+    setText('exp2-finding-detail', `${data.finding.detail} Caveats: ${data.caveats.join(' ')}`);
+  }
+
   function showError(error) {
     const box = document.createElement('div');
     box.className = 'error';
@@ -335,4 +359,11 @@
     })
     .then(render)
     .catch(showError);
+  fetch(DATA2_URL, { cache: 'no-store' })
+    .then((response) => {
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+      return response.json();
+    })
+    .then(renderExp002)
+    .catch(() => {});
 })();

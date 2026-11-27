@@ -1,5 +1,6 @@
 # NSE data is downloaded locally and never redistributed
 data/
+!app/data/
 
 __pycache__/
 *.pyc

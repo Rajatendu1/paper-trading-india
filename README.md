@@ -124,3 +124,13 @@ experiments/log.md). Comparability caveats (adjustment, dividends, costs,
 survivorship bias) are listed in docs/experiment.md and experiments/log.md.
 One local simulation says nothing about the future; no result here is a
 promise of profit or reliable income.
+
+EXP-002 (2026-11-27, rules frozen in docs/experiment2.md before the run)
+ran three arms under identical conventions: the EXP-001 SMA crossover with
+the pre-registered sizing fix returned +68.74% net, RSI(14) mean reversion
+returned +17.57% net, and a Donchian 20/10 breakout returned -31.12% net,
+against the same +27.8% price-return benchmark. The run's main finding is
+fragility, not alpha: a one-percentage-point sizing change moved the SMA
+rules from +11.15% to +68.74% on identical data (mechanically verified in
+scripts/verify_exp002.py, 2,186 checks). Historical simulation only - no
+future-performance claim.

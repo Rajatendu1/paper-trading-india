@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "generated_at_utc": "2026-11-27T14:48:32+00:00",
+  "experiment": {
+    "id": "EXP-002",
+    "run_on": "2026-11-27",
+    "rules_frozen_in": "docs/experiment2.md",
+    "window": "2023-11-15 -> 2026-11-13",
+    "conventions": "Same universe, data, costs, slippage and execution timing as EXP-001; 24% position sizing in all three arms."
+  },
+  "benchmark_nifty50_return_pct": 27.8,
+  "arms": [
+    {
+      "id": "sma-cross-20-60-v2",
+      "name": "SMA 20/60 crossover, 24% sizing",
+      "rule": "EXP-001 rules with the pre-registered sizing fix: 24% of equity per position instead of 25%, so the fourth concurrent buy stops failing on cost headroom.",
+      "period": "2023-11-15 -> 2026-11-13",
+      "final_equity_inr": 168741.69,
+      "total_return_pct": 68.74,
+      "max_drawdown_inr": 16705.41,
+      "trades_executed": 88,
+      "skipped_decisions": 45,
+      "loss_limit_hit": "None",
+      "open_positions_at_end": {
+        "ADANIPORTS": 20,
+        "BSE": 10,
+        "DRREDDY": 30,
+        "KOTAKBANK": 97
+      }
+    },
+    {
+      "id": "rsi-14-30-55",
+      "name": "RSI(14) mean reversion",
+      "rule": "Buy when RSI(14) crosses below 30 at the close; sell when it crosses above 55.",
+      "period": "2023-11-15 -> 2026-11-13",
+      "final_equity_inr": 117573.65,
+      "total_return_pct": 17.57,
+      "max_drawdown_inr": 21108.11,
+      "trades_executed": 117,
+      "skipped_decisions": 15,
+      "loss_limit_hit": "None",
+      "open_positions_at_end": {
+        "ADANIENT": 10
+      }
+    },
+    {
+      "id": "donchian-20-10",
+      "name": "Donchian 20/10 breakout",
+      "rule": "Buy on a close above the prior 20-session high; sell on a close below the prior 10-session low.",
+      "period": "2023-11-15 -> 2026-11-13",
+      "final_equity_inr": 68875.42,
+      "total_return_pct": -31.12,
+      "max_drawdown_inr": 56102.42,
+      "trades_executed": 318,
+      "skipped_decisions": 97,
+      "loss_limit_hit": "None",
+      "open_positions_at_end": {
+        "SHRIRAMFIN": 16,
+        "ULTRACEMCO": 1,
+        "BSE": 4,
+        "DRREDDY": 12
+      }
+    }
+  ],
+  "finding": {
+    "headline": "Fragility, not alpha: a one-percentage-point sizing change moved the same SMA rules on the same data from +11.15% to +68.74%.",
+    "detail": "Mechanically verified: the 0.25 code path reproduces every EXP-001 number exactly, so the whole difference is sizing path-dependence. The one skip-avoided BSE trade (2024-08-21 entry taken at 0.24 sizing, skipped at 0.25 for Rs 1,602 of cost headroom) earned Rs +29,957 net - 52% of the Rs 57,591 gap; BSE's total contribution difference is Rs +34,509 including later shared trades at different sizes. The rest is downstream path divergence, not a systematic improvement.",
+    "audit": "scripts/audit_sizing_divergence.py",
+    "integrity_review": "scripts/verify_exp002.py"
+  },
+  "caveats": [
+    "Historical simulation only; it does not predict future results.",
+    "Strategy series are dividend-adjusted with modeled costs; the +27.8% NIFTY 50 benchmark is a price-return index with no dividends or costs. The treatments do not match; no gap here is measured alpha.",
+    "Universe is today's NIFTY 50 membership: survivorship-biased.",
+    "Paper fills ignore liquidity, partial fills and real slippage beyond the configured assumption.",
+    "No real-money trading is taking place."
+  ],
+  "sources": {
+    "experiment_register": "experiments/log.md",
+    "rules_frozen_in": "docs/experiment2.md",
+    "integrity_review": "scripts/verify_exp002.py",
+    "divergence_audit": "scripts/audit_sizing_divergence.py",
+    "runner": "scripts/run_experiment2.py"
+  }
+}

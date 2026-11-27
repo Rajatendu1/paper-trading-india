@@ -62,3 +62,67 @@ bad. Entries are never edited or deleted; corrections are new entries.
 - result: 0 prepared decisions. Buy signals for INDIGO, LT, RELIANCE and SBIN were rejected by policy caps because available virtual cash was only Rs 3,264.68 before costs.
 - planning_equity_reconstructed_inr: 110783.98 from the 2026-11-13 state and 2026-11-16 closes. This is preparation arithmetic, not a contemporaneous checkpoint mark.
 - gap: the missing 2026-11-16 forward checkpoint is not repaired. No autonomous trades exist yet; decisions/log.csv was not appended and no order was placed.
+
+## EXP-002 run 2026-11-27 - sma-cross-20-60-v2, NIFTY 50 universe (2026-11-14 snapshot), 2023-11-14..2026-11-14
+- period: 2023-11-15 -> 2026-11-13
+- starting_capital_inr: 100000.0
+- final_equity_inr: 168741.69
+- total_return_pct: 68.74
+- max_drawdown_inr: 16705.41
+- loss_limit_inr: 40000.0
+- loss_limit_hit: None
+- cost_model: configurable assumption, see costs.py (not necessarily the user's broker)
+- skipped_decisions: 45
+- note: Paper simulation. Not a promise of profit or reliable income.
+- trades_executed: 88
+- open_positions_at_end: {'ADANIPORTS': 20, 'BSE': 10, 'DRREDDY': 30, 'KOTAKBANK': 97}
+- symbols_failed_download: []
+- benchmark_nifty50_return_pct: 27.8
+- notes: rules frozen in docs/experiment2.md before the run; same conventions as EXP-001 with position fraction 0.24; adjusted Yahoo daily data (re-downloaded 2026-11-27, EXP-001 numbers reproduce exactly on it); survivorship-biased universe; benchmark is price return (unmatched-treatments caveat as recorded for EXP-001). Historical simulation only - no future-performance claim.
+
+## EXP-002 run 2026-11-27 - rsi-14-30-55, NIFTY 50 universe (2026-11-14 snapshot), 2023-11-14..2026-11-14
+- period: 2023-11-15 -> 2026-11-13
+- starting_capital_inr: 100000.0
+- final_equity_inr: 117573.65
+- total_return_pct: 17.57
+- max_drawdown_inr: 21108.11
+- loss_limit_inr: 40000.0
+- loss_limit_hit: None
+- cost_model: configurable assumption, see costs.py (not necessarily the user's broker)
+- skipped_decisions: 15
+- note: Paper simulation. Not a promise of profit or reliable income.
+- trades_executed: 117
+- open_positions_at_end: {'ADANIENT': 10}
+- symbols_failed_download: []
+- benchmark_nifty50_return_pct: 27.8
+- notes: rules frozen in docs/experiment2.md before the run; same conventions as EXP-001 with position fraction 0.24; adjusted Yahoo daily data (re-downloaded 2026-11-27, EXP-001 numbers reproduce exactly on it); survivorship-biased universe; benchmark is price return (unmatched-treatments caveat as recorded for EXP-001). Historical simulation only - no future-performance claim.
+
+## EXP-002 run 2026-11-27 - donchian-20-10, NIFTY 50 universe (2026-11-14 snapshot), 2023-11-14..2026-11-14
+- period: 2023-11-15 -> 2026-11-13
+- starting_capital_inr: 100000.0
+- final_equity_inr: 68875.42
+- total_return_pct: -31.12
+- max_drawdown_inr: 56102.42
+- loss_limit_inr: 40000.0
+- loss_limit_hit: None
+- cost_model: configurable assumption, see costs.py (not necessarily the user's broker)
+- skipped_decisions: 97
+- note: Paper simulation. Not a promise of profit or reliable income.
+- trades_executed: 318
+- open_positions_at_end: {'SHRIRAMFIN': 16, 'ULTRACEMCO': 1, 'BSE': 4, 'DRREDDY': 12}
+- symbols_failed_download: []
+- benchmark_nifty50_return_pct: 27.8
+- notes: rules frozen in docs/experiment2.md before the run; same conventions as EXP-001 with position fraction 0.24; adjusted Yahoo daily data (re-downloaded 2026-11-27, EXP-001 numbers reproduce exactly on it); survivorship-biased universe; benchmark is price return (unmatched-treatments caveat as recorded for EXP-001). Historical simulation only - no future-performance claim.
+
+### EXP-002 follow-up analysis (same runs, same rules - observations, not rule changes)
+- Sizing-fix hypothesis confirmed: Arm A's skipped buys fell from 86 (EXP-001) to 45. The remaining 45 skips are still cash-insufficient rejections (verified: every skip in every arm is a buy the cash balance could not fund at the signal close).
+- Parameter sensitivity (the run's main finding, and a warning against reading Arm A as alpha): moving the position fraction from 0.25 to 0.24 - one percentage point - moved the same rules on the same data from +11.15% to +68.74% net. Mechanically verified in scripts/verify_exp002.py section 2: the Arm A code path at 0.25 reproduces every EXP-001 number exactly, so the entire difference is attributable to sizing through changed skip/compounding paths. A result this fragile to an arbitrary sizing knob is not evidence of a robust edge; it shows how path-dependent this strategy family is.
+- Arm C (donchian-20-10) lost -31.12% with 318 trades: the highest-turnover arm, and the clearest demonstration of costs plus whipsaw compounding against the trader. Its max drawdown of Rs 56,102 was from a peak above the starting capital, so the Rs 40,000 loss-vs-capital limit never triggered (min equity stayed above Rs 60,000; verified).
+- Cross-arm reading: sma-cross-20-60-v2 +68.74%, rsi-14-30-55 +17.57%, donchian-20-10 -31.12%, benchmark +27.8% price return (unmatched-treatments caveat as recorded for EXP-001: adjusted strategy series, no dividends or costs in the benchmark). One arm above the benchmark, one near it, one far below - across three mechanical families this is what "test different algorithms and see which performs better" looks like with honest accounting.
+
+### EXP-002 sizing-divergence audit (2026-11-27, scripts/audit_sizing_divergence.py - observation, not a rule change)
+Audited the +11.15% (0.25) to +68.74% (0.24) discontinuity for implementation/artifact defects: signal streams verified identical (653 signal days, deterministic); decision ordering deterministic (universe order); rounding is floor-int consistent in both runs; every skip in both runs is a documented insufficient-cash rejection with amounts; per-symbol P&L decomposition sums to the Rs 57,590.90 difference exactly, no unexplained residue. No ordering, rounding, cash-allocation or signal-timing defect found.
+Mechanism: at 4x25% sizing the 4th concurrent buy almost always failed on cost headroom, so the 0.25 run skipped the 2024-08-21 BSE entry (needed Rs 25,929.31, had Rs 24,327.31); at 0.24 the same signal was taken (28 shares filled 2024-08-22 @ 893.05, sold 2025-02-21 @ 1,966.59). That one skip-avoided trade contributes Rs +34,509 of the Rs 57,591 gap; the rest is downstream path divergence (different positions and quantities: KOTAKBANK +11,924, INDIGO +7,919, HDFCLIFE +7,364; 94 of 107 shared decisions differ in quantity; 75 decisions unique to 0.25, 26 to 0.24). Conclusion: the difference is real arithmetic driven mostly by one fortunate skip-avoidance, not a systematic improvement - the fragility finding stands.
+
+### EXP-002 audit wording correction (2026-11-27, no rerun, register is append-only)
+The audit entry above conflated two numbers when it said the skip-avoided trade "contributes Rs +34,509". Exact decomposition, recomputed from the fill lists: the one skip-avoided BSE trade itself (28 shares, filled 2024-08-22 @ 893.05, sold 2025-02-21 @ 1,966.59) earned Rs +29,956.77 net of costs - 52.0% of the Rs 57,590.90 cross-run gap. BSE's total cross-run contribution difference is Rs +34,508.95 (59.9%): the trade's Rs +29,956.77 plus Rs +4,552.18 from the later 2026 BSE trades, which both runs took at different sizes and timings. All per-symbol contribution differences still sum exactly to the Rs 57,590.90 total; the fragility conclusion is unchanged.

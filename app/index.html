@@ -129,7 +129,7 @@
       <div class="section-head">
         <div>
           <p class="eyebrow">Algorithm lab</p>
-          <h2 id="strategies-title">One tested strategy, no invented leaderboard</h2>
+          <h2 id="strategies-title">Tested configurations, no invented leaderboard</h2>
         </div>
       </div>
 
@@ -146,15 +146,40 @@
           </dl>
         </article>
 
-        <article class="strategy-card">
-          <span class="state pending">Comparison protocol</span>
-          <h3>Next algorithms</h3>
-          <p>Momentum, mean reversion and breakout candidates can be added only with pre-specified rules, matched costs and separate held-out or forward results.</p>
-          <ul class="check-list">
-            <li>No winner selected after seeing results</li>
-            <li>Same universe, costs and execution assumptions</li>
-            <li>Untested strategies show no performance numbers</li>
-          </ul>
+        <article class="strategy-card tested">
+          <span class="state">Verified historical run · EXP-002</span>
+          <h3>SMA 20/60 crossover, 24% sizing</h3>
+          <p>EXP-001 rules with the pre-registered sizing fix: 24% of equity per position instead of 25%.</p>
+          <dl>
+            <div><dt>Return</dt><dd id="exp2-v2-return">-</dd></div>
+            <div><dt>Fills</dt><dd id="exp2-v2-fills">-</dd></div>
+            <div><dt>Skipped</dt><dd id="exp2-v2-skips">-</dd></div>
+            <div><dt>Drawdown</dt><dd id="exp2-v2-dd">-</dd></div>
+          </dl>
+        </article>
+
+        <article class="strategy-card tested">
+          <span class="state">Verified historical run · EXP-002</span>
+          <h3>RSI(14) mean reversion</h3>
+          <p>Buy when RSI(14) crosses below 30 at the close; sell when it crosses above 55.</p>
+          <dl>
+            <div><dt>Return</dt><dd id="exp2-rsi-return">-</dd></div>
+            <div><dt>Fills</dt><dd id="exp2-rsi-fills">-</dd></div>
+            <div><dt>Skipped</dt><dd id="exp2-rsi-skips">-</dd></div>
+            <div><dt>Drawdown</dt><dd id="exp2-rsi-dd">-</dd></div>
+          </dl>
+        </article>
+
+        <article class="strategy-card tested">
+          <span class="state">Verified historical run · EXP-002</span>
+          <h3>Donchian 20/10 breakout</h3>
+          <p>Buy on a close above the prior 20-session high; sell on a close below the prior 10-session low.</p>
+          <dl>
+            <div><dt>Return</dt><dd id="exp2-don-return">-</dd></div>
+            <div><dt>Fills</dt><dd id="exp2-don-fills">-</dd></div>
+            <div><dt>Skipped</dt><dd id="exp2-don-skips">-</dd></div>
+            <div><dt>Drawdown</dt><dd id="exp2-don-dd">-</dd></div>
+          </dl>
         </article>
 
         <article class="strategy-card">
@@ -169,6 +194,21 @@
           <p>Only qualified, free and timestamped signals can be evaluated. No paid source, broker account or real order is authorized.</p>
         </article>
       </div>
+
+      <article class="card" id="exp2-comparison-card">
+        <h3>EXP-002 comparison, and the warning that comes with it</h3>
+        <p class="muted" id="exp2-conventions"></p>
+        <div class="table-wrap">
+          <table class="data-table" id="exp2-table">
+            <thead>
+              <tr><th>Configuration</th><th>Net return</th><th>Fills</th><th>Skipped</th><th>Max drawdown</th></tr>
+            </thead>
+            <tbody id="exp2-rows"></tbody>
+          </table>
+        </div>
+        <p id="exp2-finding" class="warning-text"></p>
+        <p id="exp2-finding-detail" class="muted"></p>
+      </article>
 
       <article class="card">
         <h3>Fair-comparison rules</h3>
